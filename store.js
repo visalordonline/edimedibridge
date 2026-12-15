@@ -32,6 +32,10 @@ const refreshButton = document.querySelector("#refresh-button");
 const accountButton = document.querySelector("#account-button");
 const accountDialog = document.querySelector("#account-dialog");
 const cartDialog = document.querySelector("#cart-dialog");
+const cartSuccessDialog = document.querySelector("#cart-success-dialog");
+const cartSuccessProduct = document.querySelector("#cart-success-product");
+const continueShoppingButton = document.querySelector("#continue-shopping-button");
+const goToCartButton = document.querySelector("#go-to-cart-button");
 const ordersDialog = document.querySelector("#orders-dialog");
 const openOrdersButton = document.querySelector("#open-orders-button");
 const ordersSignInButton = document.querySelector("#orders-signin-button");
@@ -191,8 +195,8 @@ function addToCart(product) {
   }
   saveCart();
   renderCart();
-  setStatus(status, `${product.name} added to your cart.`, false);
-  status.classList.remove("hidden");
+  cartSuccessProduct.textContent = product.name;
+  cartSuccessDialog.showModal();
 }
 
 function renderCart() {
@@ -617,6 +621,11 @@ searchInput.addEventListener("input", renderProducts);
 categoryFilter.addEventListener("change", renderProducts);
 refreshButton.addEventListener("click", loadProducts);
 document.querySelector("#cart-button").addEventListener("click", () => cartDialog.showModal());
+continueShoppingButton.addEventListener("click", () => cartSuccessDialog.close());
+goToCartButton.addEventListener("click", () => {
+  cartSuccessDialog.close();
+  cartDialog.showModal();
+});
 openOrdersButton.addEventListener("click", async () => {
   ordersDialog.showModal();
   if (currentUser) {

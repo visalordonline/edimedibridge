@@ -219,6 +219,15 @@ h1, h2, h3, p { margin-top: 0; }
 .auth-switch { margin: 17px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
 .auth-switch button { padding: 0; border: 0; color: var(--green); background: transparent; font-size: inherit; font-weight: 700; }
 .cart-dialog { width: min(650px, calc(100% - 28px)); }
+.cart-success-dialog { width: min(440px, calc(100% - 28px)); padding: 30px; border-radius: 12px; text-align: center; }
+.cart-success-icon { width: 66px; height: 66px; margin: 0 auto; display: grid; place-items: center; border: 1px solid #cce9dc; border-radius: 50%; color: #167451; background: #eaf7f0; }
+.cart-success-icon svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cart-success-dialog .eyebrow { margin: 20px 0 8px; }
+.cart-success-dialog h2 { margin: 0; color: #173c34; font: 700 26px "Manrope", sans-serif; }
+.cart-success-dialog > p:last-of-type { margin: 12px 0 0; color: var(--muted); line-height: 1.65; }
+.cart-success-product { color: var(--ink); overflow-wrap: anywhere; }
+.cart-success-actions { margin-top: 23px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cart-success-actions .button { min-height: 46px; }
 .cart-items { display: grid; gap: 0; }
 .cart-item { padding: 13px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
 .cart-item-info { display: grid; gap: 4px; }
@@ -416,4 +425,73 @@ h1, h2, h3, p { margin-top: 0; }
   .orders-dialog .dialog-heading { gap: 8px; }
   .orders-dialog-tools { gap: 5px; }
   .orders-dialog-tools .button { padding: 0 8px; font-size: 9px; }
+}
+
+.main-nav a, .main-nav-button { font-size: 14px; }
+.header-note { font-size: 14px; }
+.mission-brand { font-size: 14px; }
+.mission-tagline { font-size: 16px; }
+.mission-intro { font-size: 15px; }
+.mission-benefits span { font-size: 12px; }
+.mission-offer { font-size: 13px; }
+.mission-offer strong { font-size: 15px; }
+.mission-actions .button { font-size: 12px; }
+.order-warning-group { font-size: 13px; }
+.order-warning-group strong { font-size: 12px; }
+.eyebrow { font-size: 12px; }
+.button { font-size: 14px; }
+.catalog-intro, .inline-status { font-size: 15px; }
+.search-wrap input, .select-wrap select { font-size: 14px; }
+.product-category { font-size: 11px; }
+.product-details h3 { font-size: 19px; }
+.product-description { font-size: 14px; }
+.product-price { font-size: 17px; }
+.stock-label, .prescription-label { font-size: 12px; }
+.care-note p:last-child { font-size: 14px; }
+.site-footer { font-size: 12px; }
+.brand-footer .brand-name { font-size: 12px; }
+.store-footer-brand p, .footer-support p { font-size: 13px; }
+.footer-contact a, .footer-pages a, .footer-policy-button { font-size: 14px; }
+.store-footer-bottom { font-size: 12px; }
+.about-lead { font-size: 18px; }
+.about-copy { font-size: 16px; }
+.about-value h2 { font-size: 17px; }
+.about-value p, .customer-order-card p { font-size: 14px; }
+.customer-order-heading strong { font-size: 15px; }
+.customer-order-total { font-size: 14px; }
+.order-state { font-size: 12px; }
+.customer-order-reference, .order-progress-step { font-size: 12px; }
+.orders-dialog-tools .button { font-size: 11px; }
+.policy-statement, .policy-copy { font-size: 14px; }
+.auth-switch { font-size: 14px; }
+.cart-item-info strong { font-size: 15px; }
+.cart-item-info span, .cart-item-info small { font-size: 13px; }
+.empty-cart, .cart-total { font-size: 15px; }
+.order-disclaimer, .order-upload-note, .order-document-consent { font-size: 13px; }
+.admin-intro { font-size: 15px; }
+.admin-badge { font-size: 12px; }
+.auth-panel p, .checkbox-field { font-size: 14px; }
+.setup-notice { font-size: 14px; }
+.setup-notice code { font-size: 13px; }
+.required-note, .admin-product-summary span, .admin-order-heading > div span, .admin-order-footer span { font-size: 12px; }
+.field { font-size: 13px; }
+.field input, .field textarea { font-size: 14px; }
+.field small { font-size: 12px; }
+.admin-product-details > p { font-size: 13px; }
+.admin-product-actions .button { font-size: 13px; }
+.admin-footnote { font-size: 12px; }
+.admin-tab { font-size: 14px; }
+.tab-count, .users-table th { font-size: 12px; }
+.users-table th, .users-table td { font-size: 14px; }
+.admin-order-heading strong, .admin-order-footer strong { font-size: 15px; }
+.admin-order-items { font-size: 14px; }
+.order-support-document > span:first-child { font-size: 13px; }
+.order-support-document .button, .order-support-document-status, .prescription-review-note { font-size: 12px; }
+.order-status-form label { font-size: 12px; }
+.order-status-form select { font-size: 14px; }
+.store-actions .button { font-size: 12px; }
+
+@media (max-width: 420px) {
+  .cart-success-dialog { padding: 24px 20px; }
+  .cart-success-actions { grid-template-columns: 1fr; }
 }
