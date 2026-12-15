@@ -1,0 +1,21 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isEnabledAdmin() {
+      return request.auth != null
+        && firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.enabled == true;
+    }
+
+    match /order-support/{userId}/{orderId}/{documentType} {
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && documentType in ['prescription', 'medical-support']
+        && request.resource.size > 0
+        && request.resource.size <= 10485760
+        && request.resource.contentType in ['application/pdf', 'image/jpeg', 'image/png'];
+      allow read: if isEnabledAdmin() || (request.auth != null && request.auth.uid == userId);
+      allow delete: if isEnabledAdmin() || (request.auth != null && request.auth.uid == userId);
+      allow update: if false;
+    }
+  }
+}

@@ -26,14 +26,34 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
-    function validOrder(data) {
+    function validSupportDocument(attachment, orderId, storageType) {
+      return attachment is map
+        && attachment.keys().hasAll(['storagePath', 'contentType', 'sizeBytes'])
+        && attachment.keys().hasOnly(['storagePath', 'contentType', 'sizeBytes'])
+        && attachment.storagePath == 'order-support/' + request.auth.uid + '/' + orderId + '/' + storageType
+        && attachment.contentType in ['application/pdf', 'image/jpeg', 'image/png']
+        && attachment.sizeBytes is int
+        && attachment.sizeBytes > 0
+        && attachment.sizeBytes <= 10485760;
+    }
+
+    function validSupportDocuments(attachments, orderId) {
+      return attachments is map
+        && attachments.keys().hasOnly(['prescription', 'medicalSupport'])
+        && (!('prescription' in attachments)
+          || validSupportDocument(attachments.prescription, orderId, 'prescription'))
+        && (!('medicalSupport' in attachments)
+          || validSupportDocument(attachments.medicalSupport, orderId, 'medical-support'));
+    }
+
+    function validOrder(data, orderId) {
       return data.keys().hasAll([
           'userId', 'userEmail', 'deliveryAddress', 'phone', 'items',
-          'total', 'status', 'requiresPrescriptionReview', 'createdAt'
+          'total', 'status', 'requiresPrescriptionReview', 'supportDocuments', 'createdAt'
         ])
         && data.keys().hasOnly([
           'userId', 'userEmail', 'deliveryAddress', 'phone', 'items',
-          'total', 'status', 'requiresPrescriptionReview', 'createdAt'
+          'total', 'status', 'requiresPrescriptionReview', 'supportDocuments', 'createdAt'
         ])
         && data.userId == request.auth.uid
         && data.userEmail == request.auth.token.email
@@ -43,6 +63,7 @@ service cloud.firestore {
         && data.total is number && data.total >= 0
         && data.status == 'pending'
         && data.requiresPrescriptionReview is bool
+        && validSupportDocuments(data.supportDocuments, orderId)
         && data.createdAt is timestamp;
     }
 
@@ -63,7 +84,7 @@ service cloud.firestore {
     }
 
     match /orders/{orderId} {
-      allow create: if request.auth != null && validOrder(request.resource.data);
+      allow create: if request.auth != null && validOrder(request.resource.data, orderId);
       allow read: if request.auth != null
         && (resource.data.userId == request.auth.uid || isAdmin());
       allow update: if isAdmin()

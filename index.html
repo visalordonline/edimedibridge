@@ -3,14 +3,16 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f8f6">
+    <meta name="theme-color" content="#080f17">
     <meta name="description" content="Browse the EDI MEDIBRIDGE medicine and healthcare products catalog.">
     <title>EDI MEDIBRIDGE | Healthcare, within reach</title>
     <link rel="stylesheet" href="styles.css">
+    <script type="module" src="home-policy.js"></script>
+    <script type="module" src="hero-carousel.js"></script>
     <script type="module" src="store.js"></script>
   </head>
   <body>
-    <header class="site-header">
+    <header class="site-header store-header">
       <a class="brand" href="index.html" aria-label="EDI MEDIBRIDGE home">
         <img class="brand-logo" src="logo.jpeg" alt="EDI MEDIBRIDGE">
       </a>
@@ -25,8 +27,36 @@
     </header>
 
     <main>
-      <section class="top-banner">
-        <img src="banner.jpeg" alt="EDI MediBridge — your trusted bridge to healthcare worldwide" fetchpriority="high">
+      <section class="mission-hero" aria-labelledby="mission-heading">
+        <div class="mission-hero-inner">
+          <div class="mission-hero-copy">
+            <p class="eyebrow mission-brand">EDI MediBridge</p>
+            <p class="mission-tagline">Healthcare access. Hope. Support.</p>
+            <h1 id="mission-heading">When Healthcare Feels Unaffordable, <span>Hope Shouldn't Be Out of Reach.</span></h1>
+            <p class="mission-intro">At EDI MediBridge, we believe financial challenges shouldn't stand between people and essential medical products. Our mission is to make healthcare products more accessible through discounts of up to 50% on selected items and flexible three-instalment payment options for eligible customers. Because everyone deserves access to affordable healthcare.</p>
+            <div class="mission-benefits" aria-label="EDI MediBridge support">
+              <span>Up to 50% off selected items</span>
+              <span>Three-instalment options</span>
+              <span>For eligible customers</span>
+            </div>
+            <p class="mission-offer">Discounts and payment options are subject to <span>terms, eligibility, and availability.</span></p>
+            <div class="mission-actions">
+              <a class="button button-primary" href="#catalog">Shop medicines <span aria-hidden="true">→</span></a>
+              <a class="button mission-link" href="ourmission.html">Our mission</a>
+              <a class="button mission-link" href="vision.html">Our vision</a>
+            </div>
+          </div>
+          <div class="hero-carousel" id="hero-carousel" role="region" aria-label="Featured healthcare images" aria-roledescription="carousel">
+            <div class="hero-carousel-stage">
+              <figure class="hero-slide is-active" role="group" aria-roledescription="slide" aria-label="1 of 1: EDI MediBridge healthcare access">
+                <img src="banner.jpeg" alt="EDI MediBridge healthcare access and support" fetchpriority="high">
+              </figure>
+            </div>
+            <button class="hero-carousel-arrow hero-carousel-previous" type="button" aria-label="Previous featured image" aria-controls="hero-carousel">‹</button>
+            <button class="hero-carousel-arrow hero-carousel-next" type="button" aria-label="Next featured image" aria-controls="hero-carousel">›</button>
+            <div class="hero-carousel-dots" aria-label="Choose a featured image"></div>
+          </div>
+        </div>
       </section>
 
       <aside class="order-warning" aria-label="Important ordering information">
@@ -98,6 +128,12 @@
           <h2>Ordering support</h2>
           <p>Some products require a prescription or supporting medical information. Our team will confirm requirements before dispensing.</p>
         </div>
+        <nav class="footer-pages" aria-label="About EDI MediBridge">
+          <h2>About us</h2>
+          <a href="ourmission.html">Our mission</a>
+          <a href="vision.html">Our vision</a>
+          <button id="open-policy-button" class="footer-policy-button" type="button">Website notice</button>
+        </nav>
       </div>
       <div class="store-footer-bottom">
         <span>© <span id="current-year"></span> EDI MEDIBRIDGE</span>
@@ -139,12 +175,29 @@
       <div id="cart-items" class="cart-items"></div>
       <div class="cart-total"><span>Request subtotal</span><strong id="cart-total">$0.00</strong></div>
       <p class="order-disclaimer">Submitting sends an order request only. No payment is taken here. A pharmacist will confirm availability, final pricing, and any prescription requirements.</p>
-      <form id="order-form" class="dialog-form order-form">
+      <form id="order-form" class="dialog-form order-form" novalidate>
+        <label class="field">Email address
+          <input id="order-email" name="email" type="email" required maxlength="254" autocomplete="email" readonly>
+          <small>We use the email linked to your signed-in account for order updates.</small>
+        </label>
         <label class="field">Delivery address
-          <textarea name="deliveryAddress" rows="2" maxlength="500" required placeholder="Enter your delivery address"></textarea>
+          <textarea name="deliveryAddress" rows="2" maxlength="500" autocomplete="street-address" required placeholder="Enter your delivery address"></textarea>
         </label>
         <label class="field">Phone number
-          <input name="phone" type="tel" minlength="7" maxlength="25" autocomplete="tel" required placeholder="For order confirmation">
+          <input name="phone" type="tel" minlength="7" maxlength="25" pattern="[0-9+() .-]{7,25}" autocomplete="tel" required placeholder="For order confirmation">
+        </label>
+        <p class="order-upload-note">Upload documents only if relevant or already available. Prescription and medical documents are stored privately in Firebase and can be accessed by you and authorized administrators. A pharmacist will confirm if anything else is needed. Accepted: PDF, JPG, or PNG, up to 10 MB per file.</p>
+        <label class="field">Prescription (optional)
+          <input name="prescriptionDocument" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+          <small>Optional when submitting; may be required before dispensing prescription medicines.</small>
+        </label>
+        <label class="field">Test result or medical recommendation (optional)
+          <input name="medicalSupportDocument" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+          <small>Optional supporting information for the pharmacist's review.</small>
+        </label>
+        <label class="order-document-consent">
+          <input id="support-document-consent" type="checkbox">
+          <span>I confirm these documents are relevant to my order and consent to their review by authorized administrators.</span>
         </label>
         <p id="order-status" class="inline-status" role="status" aria-live="polite"></p>
         <button id="place-order-button" class="button button-primary" type="submit">Submit order request</button>
@@ -166,5 +219,23 @@
       <p id="orders-status" class="inline-status" role="status" aria-live="polite">Sign in to see your order requests.</p>
       <div id="customer-orders" class="customer-orders"></div>
     </dialog>
+
+    <dialog id="policy-dialog" class="app-dialog policy-dialog" aria-labelledby="policy-heading" aria-describedby="policy-description">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">WEBSITE NOTICE</p>
+          <h2 id="policy-heading">Important information</h2>
+        </div>
+      </div>
+      <p class="policy-statement"><strong>EDI MediBridge is not a government website.</strong> It is an independent support initiative created for people facing health challenges and is not operated by, affiliated with, or endorsed by a government agency.</p>
+      <p id="policy-description" class="policy-copy">Information on this site is general and does not replace advice, diagnosis, or treatment from a qualified healthcare professional. Product availability, discounts, eligibility, and payment options are subject to applicable terms, professional review, and local requirements.</p>
+      <button id="policy-acknowledge" class="button button-primary policy-acknowledge" type="button">I understand and continue</button>
+    </dialog>
+
+    <a class="telegram-float" href="https://t.me/edimedibridge" target="_blank" rel="noopener noreferrer" aria-label="Chat with EDI MEDIBRIDGE on Telegram" title="Chat with us on Telegram">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M22 2 15 22l-4-8-8-4 19-8ZM11 14l5-5"></path>
+      </svg>
+    </a>
   </body>
 </html>

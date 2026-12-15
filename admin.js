@@ -19,7 +19,11 @@ import {
   serverTimestamp,
   updateDoc
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-import { auth, db } from "./firebase.js";
+import {
+  getBytes,
+  ref as storageRef
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
+import { auth, db, storage } from "./firebase.js";
 import { uploadProductImage } from "./cloudinary.js";
 
 const authStatus = document.querySelector("#auth-status");
@@ -379,6 +383,65 @@ function renderOrder(id, order) {
   } else {
     card.append(heading, itemList, footer);
   }
+
+  const supportAttachments = order.supportDocuments && typeof order.supportDocuments === "object"
+    ? order.supportDocuments
+    : {};
+  const supportDefinitions = [
+    ["prescription", "Prescription"],
+    ["medicalSupport", "Test result or medical recommendation"]
+  ];
+  const attachmentSection = document.createElement("div");
+  attachmentSection.className = "order-support-documents";
+  supportDefinitions.forEach(([key, label]) => {
+    const attachment = supportAttachments[key];
+    if (!attachment || typeof attachment.storagePath !== "string") return;
+
+    const row = document.createElement("div");
+    row.className = "order-support-document";
+    const description = document.createElement("span");
+    const sizeInKb = Number.isInteger(attachment.sizeBytes)
+      ? Math.max(1, Math.ceil(attachment.sizeBytes / 1024))
+      : 0;
+    description.textContent = `${label}${sizeInKb ? ` · ${sizeInKb} KB` : ""}`;
+    const status = document.createElement("span");
+    status.className = "order-support-document-status";
+    status.setAttribute("role", "status");
+    const loadButton = document.createElement("button");
+    loadButton.type = "button";
+    loadButton.className = "button button-outline";
+    loadButton.textContent = "Load securely";
+    loadButton.addEventListener("click", async () => {
+      loadButton.disabled = true;
+      loadButton.textContent = "Loading…";
+      status.textContent = "";
+      try {
+        const bytes = await getBytes(storageRef(storage, attachment.storagePath), 10 * 1024 * 1024);
+        const blob = new Blob([bytes], { type: attachment.contentType });
+        const blobUrl = URL.createObjectURL(blob);
+        const extension = attachment.contentType === "application/pdf"
+          ? "pdf"
+          : attachment.contentType === "image/png" ? "png" : "jpg";
+        const downloadLink = document.createElement("a");
+        downloadLink.className = "button button-outline";
+        downloadLink.href = blobUrl;
+        downloadLink.download = `EDI-order-${id}-${key}.${extension}`;
+        downloadLink.textContent = `Download ${label.toLowerCase()}`;
+        loadButton.replaceWith(downloadLink);
+        status.textContent = "Private file ready.";
+        window.setTimeout(() => URL.revokeObjectURL(blobUrl), 5 * 60 * 1000);
+      } catch (error) {
+        console.error("Could not load a private order attachment:", error);
+        loadButton.disabled = false;
+        loadButton.textContent = "Retry";
+        status.textContent = "Could not load this attachment. Check Storage Rules and try again.";
+        status.classList.add("status-error");
+      }
+    });
+    row.append(description, loadButton, status);
+    attachmentSection.append(row);
+  });
+  if (attachmentSection.childElementCount) card.append(attachmentSection);
 
   const controls = document.createElement("form");
   controls.className = "order-status-form";

@@ -7,7 +7,6 @@ import {
   signOut
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
-  addDoc,
   collection,
   doc,
   getDoc,
@@ -18,7 +17,12 @@ import {
   setDoc,
   where
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-import { auth, db } from "./firebase.js";
+import {
+  deleteObject,
+  ref as storageRef,
+  uploadBytes
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
+import { auth, db, storage } from "./firebase.js";
 
 const productGrid = document.querySelector("#product-grid");
 const status = document.querySelector("#catalog-status");
@@ -44,6 +48,8 @@ const cartItems = document.querySelector("#cart-items");
 const cartCount = document.querySelector("#cart-count");
 const cartTotal = document.querySelector("#cart-total");
 const orderForm = document.querySelector("#order-form");
+const orderEmailInput = document.querySelector("#order-email");
+const supportDocumentConsent = document.querySelector("#support-document-consent");
 const orderStatus = document.querySelector("#order-status");
 const placeOrderButton = document.querySelector("#place-order-button");
 const ordersStatus = document.querySelector("#orders-status");
@@ -404,6 +410,7 @@ function setProductCatalog(productList) {
   categories.forEach((category) => categoryFilter.add(new Option(category, category)));
   if (categories.includes(selectedCategory)) categoryFilter.value = selectedCategory;
   renderProducts();
+  window.dispatchEvent(new CustomEvent("edi-catalog-updated", { detail: { products } }));
 }
 
 async function loadProducts() {
@@ -437,6 +444,7 @@ async function loadProducts() {
 
 function updateAccountDialog() {
   const signedIn = Boolean(currentUser);
+  orderEmailInput.value = currentUser && currentUser.email ? currentUser.email : "";
   accountTitle.textContent = signedIn ? "Your account" : isSignup ? "Create your account" : "Sign in";
   accountStatus.textContent = signedIn
     ? `Signed in as ${currentUser.email || currentUser.displayName || "customer"}.`
@@ -450,6 +458,28 @@ function updateAccountDialog() {
   authSwitchButton.textContent = isSignup ? "Sign in" : "Create an account";
 }
 
+function prepareSupportDocument(formData, inputName, key, storageType, label) {
+  const file = formData.get(inputName);
+  if (!(file instanceof File) || !file.name) return null;
+  if (file.size < 1 || file.size > 10 * 1024 * 1024) {
+    throw new Error(`${label} must be a non-empty file no larger than 10 MB.`);
+  }
+
+  const extension = file.name.split(".").pop().toLowerCase();
+  const contentTypes = {
+    pdf: "application/pdf",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    png: "image/png"
+  };
+  const contentType = contentTypes[extension];
+  if (!contentType || (file.type && file.type !== contentType)) {
+    throw new Error(`${label} must be a PDF, JPG, or PNG file.`);
+  }
+
+  return { file, key, storageType, label, contentType };
+}
+
 async function submitOrder(event) {
   event.preventDefault();
   if (!currentUser) {
@@ -459,12 +489,35 @@ async function submitOrder(event) {
     return;
   }
   if (!cart.length) return;
+  if (!orderForm.reportValidity()) return;
 
   const formData = new FormData(orderForm);
   const deliveryAddress = String(formData.get("deliveryAddress")).trim();
   const phone = String(formData.get("phone")).trim();
-  if (!deliveryAddress || phone.length < 7) {
-    setStatus(orderStatus, "Enter a delivery address and valid phone number.", true);
+  const email = String(formData.get("email") || "").trim();
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const validPhone = /^[0-9+() .-]{7,25}$/.test(phone) && phone.replace(/\D/g, "").length >= 7;
+  if (!deliveryAddress || deliveryAddress.length > 500 || !validPhone) {
+    setStatus(orderStatus, "Enter a delivery address and a valid phone number.", true);
+    return;
+  }
+  if (!validEmail || email !== currentUser.email) {
+    setStatus(orderStatus, "Use the valid email address linked to your signed-in account.", true);
+    return;
+  }
+
+  let supportDocumentsToUpload;
+  try {
+    supportDocumentsToUpload = [
+      prepareSupportDocument(formData, "prescriptionDocument", "prescription", "prescription", "Prescription"),
+      prepareSupportDocument(formData, "medicalSupportDocument", "medicalSupport", "medical-support", "Medical support document")
+    ].filter(Boolean);
+  } catch (error) {
+    setStatus(orderStatus, error.message, true);
+    return;
+  }
+  if (supportDocumentsToUpload.length && !supportDocumentConsent.checked) {
+    setStatus(orderStatus, "Confirm that you are authorized to share the supporting documents before uploading them.", true);
     return;
   }
 
@@ -499,22 +552,56 @@ async function submitOrder(event) {
     }
 
     const total = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-    await addDoc(collection(db, "orders"), {
-      userId: currentUser.uid,
-      userEmail: currentUser.email,
-      deliveryAddress,
-      phone,
-      items,
-      total,
-      status: "pending",
-      requiresPrescriptionReview: items.some((item) => item.requiresPrescription),
-      createdAt: serverTimestamp()
-    });
+    const orderRef = doc(collection(db, "orders"));
+    const uploadedFiles = [];
+    const supportDocuments = {};
+    try {
+      for (const supportDocument of supportDocumentsToUpload) {
+        setStatus(orderStatus, `Uploading ${supportDocument.label.toLowerCase()} securely…`, false);
+        const destination = storageRef(
+          storage,
+          `order-support/${currentUser.uid}/${orderRef.id}/${supportDocument.storageType}`
+        );
+        const upload = await uploadBytes(destination, supportDocument.file, {
+          contentType: supportDocument.contentType
+        });
+        uploadedFiles.push(upload.ref);
+        supportDocuments[supportDocument.key] = {
+          storagePath: upload.ref.fullPath,
+          contentType: supportDocument.contentType,
+          sizeBytes: supportDocument.file.size
+        };
+      }
+
+      setStatus(orderStatus, "Submitting your order request…", false);
+      await setDoc(orderRef, {
+        userId: currentUser.uid,
+        userEmail: email,
+        deliveryAddress,
+        phone,
+        items,
+        total,
+        status: "pending",
+        requiresPrescriptionReview: items.some((item) => item.requiresPrescription),
+        supportDocuments,
+        createdAt: serverTimestamp()
+      });
+    } catch (error) {
+      await Promise.all(uploadedFiles.map(async (uploadedFile) => {
+        try {
+          await deleteObject(uploadedFile);
+        } catch (cleanupError) {
+          console.error("Could not remove an incomplete support-document upload:", cleanupError);
+        }
+      }));
+      throw error;
+    }
 
     cart = [];
     saveCart();
     renderCart();
     orderForm.reset();
+    orderEmailInput.value = currentUser.email || "";
     setStatus(orderStatus, "Order request submitted. The pharmacy will contact you to confirm availability and next steps.", false);
     await loadOrders(currentUser);
   } catch (error) {
