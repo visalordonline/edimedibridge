@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f8f6">
+    <title>Product admin | EDI MEDIBRIDGE</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="admin.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="EDI MEDIBRIDGE home">
+        <img class="brand-logo" src="logo.jpeg" alt="EDI MEDIBRIDGE">
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html">Products</a>
+        <a class="active" href="admin.html">Admin</a>
+      </nav>
+      <div class="admin-header-actions">
+        <a class="header-note header-link" href="index.html">View catalog <span aria-hidden="true">↗</span></a>
+        <button id="sign-out-button" class="header-icon-button hidden" type="button" aria-label="Sign out" title="Sign out">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M10 17l5-5-5-5M15 12H3m9-7h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <div class="admin-heading">
+        <div>
+          <p class="eyebrow">CATALOG MANAGEMENT</p>
+          <h1>Product admin</h1>
+          <p class="admin-intro">Add products for the EDI MEDIBRIDGE catalog. Only authorized administrators can publish changes.</p>
+        </div>
+        <div class="admin-badge"><span class="status-dot"></span> Secure access</div>
+      </div>
+
+      <section class="admin-panel admin-auth-panel">
+        <div id="auth-panel" class="auth-panel">
+          <div class="panel-icon" aria-hidden="true">↗</div>
+          <div>
+            <h2>Administrator sign in</h2>
+              <p id="auth-status" class="muted">Sign in with your administrator account. New admin accounts are provisioned separately.</p>
+          </div>
+            <form id="admin-login-form" class="admin-login-form">
+              <label class="field">Administrator email
+                <input name="email" type="email" autocomplete="username" required>
+              </label>
+              <label class="field">Password
+                <input name="password" type="password" autocomplete="current-password" required>
+              </label>
+              <button id="admin-login-button" class="button button-primary" type="submit">Sign in</button>
+              <button id="admin-google-button" class="button button-outline" type="button">Sign in with Google</button>
+            </form>
+        </div>
+
+        <div id="setup-notice" class="setup-notice hidden" role="status">
+          <strong>This account is not authorized yet.</strong>
+            <span>Ask the project owner to provision this administrator account. Its Firebase Authentication UID must be in the <code>admins</code> collection with <code>{ "enabled": true }</code>.</span>
+          <code id="admin-uid" class="uid-value"></code>
+        </div>
+      </section>
+
+      <nav id="admin-tabs" class="admin-tabs hidden" role="tablist" aria-label="Admin sections">
+        <button id="products-tab" class="admin-tab active" type="button" role="tab" aria-selected="true" aria-controls="products-panel" data-admin-tab="products">Products <span id="products-tab-count" class="tab-count">0</span></button>
+        <button id="orders-tab" class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="admin-orders" data-admin-tab="orders">Orders <span id="orders-tab-count" class="tab-count">0</span></button>
+        <button id="users-tab" class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="admin-users" data-admin-tab="users">Users <span id="users-tab-count" class="tab-count">0</span></button>
+      </nav>
+
+      <section id="products-panel" class="admin-panel admin-tab-panel hidden" role="tabpanel" aria-labelledby="products-tab">
+        <form id="product-form" class="product-form hidden">
+          <div class="form-heading">
+            <div>
+              <p id="product-form-eyebrow" class="eyebrow">NEW CATALOG ITEM</p>
+              <h2 id="product-form-title">Product details</h2>
+            </div>
+            <span class="required-note">* Required fields</span>
+          </div>
+
+          <div class="form-grid">
+            <label class="field field-wide">
+              Product name <span>*</span>
+              <input name="name" type="text" maxlength="120" required placeholder="e.g. Product name">
+            </label>
+            <label class="field">
+              Category <span>*</span>
+              <input name="category" type="text" maxlength="60" required placeholder="e.g. Vitamins">
+            </label>
+            <label class="field">
+              Price (USD) <span>*</span>
+              <input name="price" type="number" min="0" step="0.01" required placeholder="0.00">
+            </label>
+            <label class="field">
+              Stock quantity <span>*</span>
+              <input name="stock" type="number" min="0" step="1" required placeholder="0">
+            </label>
+            <label class="field field-wide">
+              Description <span>*</span>
+              <textarea name="description" rows="4" maxlength="1200" required placeholder="Enter accurate product information from the product packaging."></textarea>
+            </label>
+            <label class="field field-wide">
+              Product image
+              <input name="image" type="file" accept="image/jpeg,image/png,image/webp">
+              <small>Optional. Uploaded to Cloudinary. JPG, PNG or WebP, up to 5 MB.</small>
+            </label>
+            <label class="checkbox-field field-wide">
+              <input name="requiresPrescription" type="checkbox">
+              <span>This product requires a prescription</span>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <p id="form-status" class="inline-status" role="status" aria-live="polite"></p>
+            <button id="cancel-edit-button" class="button button-outline hidden" type="button">Cancel edit</button>
+            <button id="publish-button" class="button button-primary" type="submit">Publish product <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+
+        <section class="admin-product-list">
+          <div class="admin-orders-heading">
+            <div>
+              <p class="eyebrow">CATALOG INVENTORY</p>
+              <h2>Published products</h2>
+            </div>
+            <button id="refresh-products-button" class="button button-outline" type="button">Refresh products</button>
+          </div>
+          <p id="admin-products-status" class="inline-status" role="status" aria-live="polite"></p>
+          <div id="admin-products-grid" class="admin-products-grid"></div>
+        </section>
+      </section>
+
+      <section id="admin-orders" class="admin-orders admin-tab-panel hidden" role="tabpanel" aria-labelledby="orders-tab">
+        <div class="admin-orders-heading">
+          <div>
+            <p class="eyebrow">CUSTOMER REQUESTS</p>
+            <h2>Order requests</h2>
+          </div>
+          <button id="refresh-orders-button" class="button button-outline" type="button">Refresh orders</button>
+        </div>
+        <p id="admin-orders-status" class="inline-status" role="status" aria-live="polite"></p>
+        <div id="admin-orders-list" class="admin-orders-list"></div>
+      </section>
+
+      <section id="admin-users" class="admin-users admin-tab-panel hidden" role="tabpanel" aria-labelledby="users-tab">
+        <div class="admin-orders-heading">
+          <div>
+            <p class="eyebrow">CUSTOMER ACCOUNTS</p>
+            <h2>Users <span id="users-count" class="users-count">0</span></h2>
+          </div>
+          <button id="refresh-users-button" class="button button-outline" type="button">Refresh users</button>
+        </div>
+        <p id="users-status" class="inline-status" role="status" aria-live="polite"></p>
+        <div class="users-table-wrap">
+          <table class="users-table">
+            <thead>
+              <tr><th>#</th><th>Name</th><th>Email</th><th>Joined</th></tr>
+            </thead>
+            <tbody id="users-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+      <p class="admin-footnote">Only enabled administrators can manage products, review order requests, and view storefront customer accounts.</p>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand brand-footer" href="index.html">
+        <img class="brand-logo" src="logo.jpeg" alt="EDI MEDIBRIDGE">
+      </a>
+      <span>Care that connects.</span>
+      <span>© <span id="current-year"></span> EDI MEDIBRIDGE</span>
+    </footer>
+  </body>
+</html>

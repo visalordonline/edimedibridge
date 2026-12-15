@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f8f6">
+    <meta name="description" content="Browse the EDI MEDIBRIDGE medicine and healthcare products catalog.">
+    <title>EDI MEDIBRIDGE | Healthcare, within reach</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="store.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="EDI MEDIBRIDGE home">
+        <img class="brand-logo" src="logo.jpeg" alt="EDI MEDIBRIDGE">
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="active" href="#catalog">Shop</a>
+        <button id="open-orders-button" class="main-nav-button" type="button">My orders</button>
+      </nav>
+      <div class="store-actions">
+        <button id="account-button" class="button button-outline" type="button">Sign in</button>
+        <button id="cart-button" class="button button-primary cart-button" type="button">Cart <span id="cart-count">0</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="top-banner">
+        <img src="banner.jpeg" alt="EDI MediBridge — your trusted bridge to healthcare worldwide" fetchpriority="high">
+      </section>
+
+      <aside class="order-warning" aria-label="Important ordering information">
+        <span class="sr-only">For your protection, a valid prescription and medical test results may be required before certain medicines can be ordered or dispensed. A pharmacist will confirm what is needed.</span>
+        <div class="order-warning-track" aria-hidden="true">
+          <div class="order-warning-group">
+            <strong>IMPORTANT ORDERING INFORMATION</strong>
+            <span>For your protection, a valid prescription and medical test results may be required before certain medicines can be ordered or dispensed. A pharmacist will confirm what is needed.</span>
+          </div>
+          <div class="order-warning-group">
+            <strong>IMPORTANT ORDERING INFORMATION</strong>
+            <span>For your protection, a valid prescription and medical test results may be required before certain medicines can be ordered or dispensed. A pharmacist will confirm what is needed.</span>
+          </div>
+        </div>
+      </aside>
+
+      <section class="catalog-section" id="catalog">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE EDI MEDIBRIDGE CATALOG</p>
+            <h2>Find what you need.</h2>
+          </div>
+          <p class="catalog-intro">Browse available products and speak with a pharmacist if you need help choosing.</p>
+        </div>
+
+        <div class="catalog-tools">
+          <label class="search-wrap">
+            <span class="sr-only">Search products</span>
+            <span aria-hidden="true" class="search-icon">⌕</span>
+            <input id="search-input" type="search" placeholder="Search products..." autocomplete="off">
+          </label>
+          <label class="select-wrap">
+            <span class="sr-only">Filter by category</span>
+            <select id="category-filter">
+              <option value="all">All categories</option>
+            </select>
+          </label>
+          <button class="button button-outline" id="refresh-button" type="button">Refresh catalog</button>
+        </div>
+
+        <p id="catalog-status" class="inline-status" role="status" aria-live="polite">Loading products…</p>
+        <div id="product-grid" class="product-grid"></div>
+      </section>
+
+      <section class="care-note">
+        <div class="care-icon" aria-hidden="true">+</div>
+        <div>
+          <p class="eyebrow">A NOTE ABOUT YOUR CARE</p>
+          <h2>Here to help you make informed choices.</h2>
+          <p>Product information is provided for general reference and is not a substitute for professional medical advice. Always follow the product label and consult a qualified healthcare professional. Prescription medicines require a valid prescription and pharmacist review.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer store-footer">
+      <div class="store-footer-main">
+        <div class="store-footer-brand">
+          <a class="brand brand-footer" href="index.html">
+            <img class="brand-logo" src="logo.jpeg" alt="EDI MEDIBRIDGE">
+          </a>
+          <p>Care that connects. Helping you access trusted healthcare essentials.</p>
+        </div>
+        <div class="footer-contact">
+          <h2>Contact us</h2>
+          <a href="mailto:edimedibridge@gmail.com">edimedibridge@gmail.com</a>
+          <a href="tel:+448160869969">+44 8160869969</a>
+        </div>
+        <div class="footer-support">
+          <h2>Ordering support</h2>
+          <p>Some products require a prescription or supporting medical information. Our team will confirm requirements before dispensing.</p>
+        </div>
+      </div>
+      <div class="store-footer-bottom">
+        <span>© <span id="current-year"></span> EDI MEDIBRIDGE</span>
+        <span>Product information is not a substitute for professional medical advice.</span>
+      </div>
+    </footer>
+
+    <dialog id="account-dialog" class="app-dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">EDI MEDIBRIDGE ACCOUNT</p>
+          <h2 id="account-title">Sign in</h2>
+        </div>
+        <button class="dialog-close" type="button" data-close-dialog="account-dialog" aria-label="Close">×</button>
+      </div>
+      <p id="account-status" class="inline-status" role="status" aria-live="polite">Sign in or create an account to place an order.</p>
+      <form id="account-form" class="dialog-form">
+        <label class="field">Email address
+          <input name="email" type="email" autocomplete="email" required>
+        </label>
+        <label class="field">Password
+          <input name="password" type="password" minlength="6" autocomplete="current-password" required>
+        </label>
+        <button id="email-auth-button" class="button button-primary" type="submit">Sign in with email</button>
+      </form>
+      <button id="google-auth-button" class="button button-outline dialog-google" type="button">Continue with Google</button>
+      <p class="auth-switch"><span id="auth-switch-prompt">New to EDI MEDIBRIDGE?</span> <button id="auth-switch-button" type="button">Create an account</button></p>
+      <button id="customer-signout-button" class="button button-outline hidden" type="button">Sign out</button>
+    </dialog>
+
+    <dialog id="cart-dialog" class="app-dialog cart-dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">YOUR SELECTION</p>
+          <h2>Your cart</h2>
+        </div>
+        <button class="dialog-close" type="button" data-close-dialog="cart-dialog" aria-label="Close">×</button>
+      </div>
+      <div id="cart-items" class="cart-items"></div>
+      <div class="cart-total"><span>Request subtotal</span><strong id="cart-total">$0.00</strong></div>
+      <p class="order-disclaimer">Submitting sends an order request only. No payment is taken here. A pharmacist will confirm availability, final pricing, and any prescription requirements.</p>
+      <form id="order-form" class="dialog-form order-form">
+        <label class="field">Delivery address
+          <textarea name="deliveryAddress" rows="2" maxlength="500" required placeholder="Enter your delivery address"></textarea>
+        </label>
+        <label class="field">Phone number
+          <input name="phone" type="tel" minlength="7" maxlength="25" autocomplete="tel" required placeholder="For order confirmation">
+        </label>
+        <p id="order-status" class="inline-status" role="status" aria-live="polite"></p>
+        <button id="place-order-button" class="button button-primary" type="submit">Submit order request</button>
+      </form>
+    </dialog>
+
+    <dialog id="orders-dialog" class="app-dialog orders-dialog" aria-labelledby="orders-dialog-title">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">ORDER TRACKING</p>
+          <h2 id="orders-dialog-title">My orders</h2>
+        </div>
+        <div class="orders-dialog-tools">
+          <button id="orders-signin-button" class="button button-outline" type="button">Sign in to view</button>
+          <button id="refresh-my-orders-button" class="button button-outline hidden" type="button">Refresh</button>
+          <button class="dialog-close" type="button" data-close-dialog="orders-dialog" aria-label="Close">×</button>
+        </div>
+      </div>
+      <p id="orders-status" class="inline-status" role="status" aria-live="polite">Sign in to see your order requests.</p>
+      <div id="customer-orders" class="customer-orders"></div>
+    </dialog>
+  </body>
+</html>
